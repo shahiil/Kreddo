@@ -16,7 +16,8 @@ try {
       .first()
       .click({ timeout: 12000 });
   await a.goto(base);
-  await click(a, "Cloud sync");
+  await click(a, "Sign in");
+  await a.locator("summary").click();
   await click(a, "Create private code");
   const code = await a
     .locator("input[readonly]")
@@ -33,7 +34,8 @@ try {
   await expect(a.getByText("Welcome back, Aarav")).toBeVisible();
   const c = await b.newPage({ viewport: { width: 390, height: 840 } });
   await c.goto(base);
-  await click(c, "Cloud sync");
+  await click(c, "Sign in");
+  await c.locator("summary").click();
   await c.locator("[name=code]").fill(code);
   await click(c, "Open saved profile");
   await expect(c.getByText("Welcome back, CloudTest")).toBeVisible({

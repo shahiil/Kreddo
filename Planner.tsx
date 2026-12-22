@@ -152,7 +152,13 @@ export function Payday({
   const [cash, C] = useState(Math.max(0, Math.floor(p.cash / 3))),
     [date, D] = useState(day(5)),
     [buffer, F] = useState(1000);
-  const plan = runway(p, cash, date, buffer);
+  const [delay, setDelay] = useState(0);
+  const actual = new Date(Date.parse(date) + delay * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const baseline = runway(p, cash, date, buffer);
+  const plan = runway(p, cash, actual, buffer);
+  const crossed = a.pending.filter((b) => b.due > date && b.due <= actual);
   const field = (
     name: string,
     value: number,
@@ -191,6 +197,30 @@ export function Payday({
         </label>
       </div>
       {field("Cash to keep aside (₹)", buffer, F, 999999999)}
+      <div className="stress">
+        <strong>What if salary arrives late?</strong>
+        <div className="flex gap-2">
+          {[0, 3, 7].map((n) => (
+            <button
+              key={n}
+              aria-pressed={n === delay}
+              onClick={() => setDelay(n)}
+            >
+              {n ? "+" + n + " days" : "On time"}
+            </button>
+          ))}
+        </div>
+        {delay > 0 && (
+          <p role="status">
+            Payday shifts to {when(actual)}.{" "}
+            {crossed.length
+              ? crossed.map((x) => x.name).join(", ") +
+                " now due before the deposit."
+              : "No additional bills fall before payday."}{" "}
+            On time, you could pay {rupees(baseline.now)} today.
+          </p>
+        )}
+      </div>
       <article>
         <p>Extra card payment possible today</p>
         <h1>{rupees(plan.now)}</h1>

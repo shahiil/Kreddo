@@ -18,6 +18,11 @@ try {
       .click({ timeout: 6000 });
   await click("Payday planner");
   await expect(p.locator("article h1")).toHaveText("₹3,500");
+  await click("+3 days");
+  await expect(p.locator("article h1")).toHaveText("₹0");
+  await expect(p.locator(".planner article")).toContainText("₹3,700");
+  await expect(p.locator(".stress")).toContainText("Car loan EMI");
+  await click("On time");
   await click("Simulate today’s payment");
   await expect(p.locator("input[type=number]").first()).toHaveValue("3500");
   await click("Ask Kreddo");

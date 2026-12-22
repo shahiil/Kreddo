@@ -8,7 +8,7 @@
 
 ## Try the decision
 
-1. Move payday past the second bill. Watch the planner flag the shortfall. Bills on payday clear before the deposit in this conservative scenario.
+1. In Payday planner press **+3 days** to move payday past the second bill. Watch the planner flag the shortfall. Bills on payday clear before the deposit in this conservative scenario.
 2. Simulate today’s payment. Compare the utilisation change against a new loan EMI.
 3. Ask Kreddo which bill is due first. [MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2) runs through Transformers.js and ONNX Runtime in the browser. The first question downloads the runtime and model. Cosine similarity selects one of seven topics from 21 examples. The 0.39 threshold is a heuristic and topic matching can be wrong. Answers use local calculations and preset text.
 4. Open Payments and download calendar reminders. Each unpaid future or current bill gets a generic event and a one-day reminder. Import the file into a calendar that supports alarms.
@@ -44,7 +44,7 @@ The simulator runs locally without saving hypothetical edits. The server validat
 
 ## Hosted demo
 
-Choose **Cloud sync → Create private code**. Save the code privately, then select **Save profile to cloud**. In another browser choose **Cloud sync → Open saved profile** with the code. The code is a password-equivalent credential. There is no email recovery. Sign out before leaving a shared device.
+Choose **Sign in**. When Google is configured, use Continue with Google. Otherwise expand the private-code option and choose Create private code. Save the code privately, then select **Save profile to cloud**. In another browser choose **Sign in → Open saved profile** with the code. The code is a password-equivalent credential. There is no email recovery. Sign out before leaving a shared device.
 
 Guest edits stay in browser storage on the shared github.io origin. Cloud sync copies the current profile once, then saves subsequent edits to Supabase Postgres using the signed-in user's session. Signing out restores the local demo. Use fictional data only. Sync is last-write-wins. This prototype has no automatic account expiry or multi-device conflict detection.
 
@@ -63,3 +63,4 @@ With .env configured, run `node cloud-test.mjs` against a local build to exercis
 ## Product rationale
 
 [Sure](https://www.sure.financial/) focuses on borrowing costs. [CRED](https://cred.club/terms) describes bill reminders. Kreddo connects those two concerns by showing the cash trade-off before a payment. [CIBIL guidance](https://www.cibil.com/faq-brochure) informed the focus on timely payments, lower utilisation, applications and checking reports for errors.
+

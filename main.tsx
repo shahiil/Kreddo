@@ -43,7 +43,13 @@ const cloud = url
   ? (await import("@supabase/supabase-js")).createClient(
       url,
       import.meta.env.VITE_SUPABASE_KEY,
-      { auth: { storage: sessionStorage, detectSessionInUrl: false } },
+      {
+        auth: {
+          storage: sessionStorage,
+          flowType: "pkce",
+          detectSessionInUrl: true,
+        },
+      },
     )
   : null;
 const root = createRoot(document.getElementById("root")!);
@@ -551,9 +557,9 @@ function App({ data }: { data: Profile }) {
           {cloud && (
             <button
               className="sync"
-              onClick={() => (signedIn ? signOut() : M("Cloud sync"))}
+              onClick={() => (signedIn ? signOut() : M("Sign in"))}
             >
-              {signedIn ? "Synced · Sign out" : "Cloud sync"}
+              {signedIn ? "Synced · Sign out" : "Sign in"}
             </button>
           )}
           {p.sample && (
@@ -789,7 +795,7 @@ function App({ data }: { data: Profile }) {
                 <X />
               </button>
             </div>
-            {modal === "Cloud sync" && cloud ? (
+            {modal === "Sign in" && cloud ? (
               <Sync
                 client={cloud}
                 finish={async (copy) => {
@@ -1035,7 +1041,25 @@ function App({ data }: { data: Profile }) {
   );
 }
 async function boot() {
-  signedIn = !!(cloud && (await cloud.auth.getSession()).data.session);
+  const session = cloud ? (await cloud.auth.getSession()).data.session : null;
+  signedIn = !!session;
+  if (location.search.includes("code=") || location.hash.includes("error=")) {
+    history.replaceState(null, "", location.pathname);
+    if (!session)
+      alert("Sign-in did not complete. You can retry from Sign in.");
+  }
+  if (session?.user.app_metadata.provider === "google" && !(await api())) {
+    const fresh = initial(false);
+    fresh.name =
+      String(
+        session.user.user_metadata.given_name ||
+          session.user.user_metadata.full_name ||
+          "Member",
+      )
+        .trim()
+        .slice(0, 50) || "Member";
+    await api(fresh);
+  }
   const p = (await api()) ?? (await api(initial()));
   root.render(<App data={p} />);
 }
