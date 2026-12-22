@@ -30,3 +30,32 @@ test("bad score rejected", () =>
       .success,
     false,
   ));
+import { runway, day, reminders } from "./engine";
+test("payday splits the goal", () => {
+  const x = runway(p, 13000, day(5), 1000);
+  assert.equal(x.now, 3500);
+  assert.equal(x.later, 14500);
+  assert.equal(x.events[0].balance, 1000);
+});
+test("same day bill clears before income", () =>
+  assert.equal(runway(p, 13000, day(6), 1000).gap, 3700));
+test("budget deficit blocks extra payment", () =>
+  assert.equal(runway({ ...p, cash: 17000 }, 13000, day(5), 0).now, 0));
+test("never spends paid bills twice", () =>
+  assert.equal(
+    runway(
+      { ...p, bills: p.bills.map((b, i) => ({ ...b, paid: i === 0 })) },
+      13000,
+      day(5),
+      1000,
+    ).now,
+    3500,
+  ));
+test("calendar excludes paid entries and financial details", () => {
+  const cal = reminders({
+    ...p,
+    bills: p.bills.map((b, i) => ({ ...b, paid: i === 0 })),
+  });
+  assert.equal(cal.split("BEGIN:VEVENT").length, 3);
+  assert.ok(!/HDFC|ICICI|7200\r/.test(cal));
+});

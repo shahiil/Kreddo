@@ -459,3 +459,57 @@ input {
     font-size: 22px;
   }
 }
+.extras {
+  display: flex;
+  gap: 12px;
+  margin: -9px 0 19px;
+}
+.extras button,
+.chip {
+  background: #ece8ff;
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: #5432bf;
+}
+.extras button:last-child {
+  background: #e0f5f1;
+  color: #087869;
+}
+.chip {
+  margin: 8px 6px 0 0;
+  font-size: 12px;
+}
+article {
+  background: #f2efff;
+  color: #512cb5;
+  padding: 15px;
+  border-radius: 13px;
+  margin: 15px 0;
+}
+.planner .item {
+  padding: 10px 0;
+}
+.planner .item strong {
+  max-width: 50%;
+}
+@media (max-width: 450px) {
+  .extras button {
+    font-size: 12px;
+    padding: 9px;
+  }
+}
+.toolrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: -9px 0 19px;
+  gap: 12px;
+}
+.toolrow .extras {
+  margin: 0;
+}
+.demo {
+  font-size: 12px;
+  color: #645c86;
+}

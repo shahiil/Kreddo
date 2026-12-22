@@ -1,3 +1,4 @@
+import { Coach, Payday, Tools } from "./Planner";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -21,7 +22,14 @@ import {
   Sparkles,
   Info,
 } from "lucide-react";
-import { analyse, day, initial, schema, type Profile } from "./engine";
+import {
+  reminders,
+  analyse,
+  day,
+  initial,
+  schema,
+  type Profile,
+} from "./engine";
 import "@fontsource-variable/manrope";
 import "./style.css";
 const money = (n: number) => "₹" + n.toLocaleString("en-IN");
@@ -37,23 +45,27 @@ const cloud = url
     )
   : null;
 const root = createRoot(document.getElementById("root")!);
-const hosted = !["localhost","127.0.0.1","[::1]"].includes(location.hostname)
+const hosted = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const local = (localStorage.kreddo ||= crypto.randomUUID());
 async function api(p?: Profile) {
-  if(hosted){
-if(!cloud){
-if(p)localStorage.setItem("kreddo.demo",JSON.stringify(p))
-const value=localStorage.getItem("kreddo.demo")
-return value?schema.parse(JSON.parse(value)):null
-}
-const {data:{user}}=await cloud.auth.getUser()
-if(!user)throw Error("Sign in again")
-const table=cloud.from("profiles")
-const {data,error}=p?await table.upsert({id:user.id,data:p}).select().single():await table.select().eq("id",user.id).maybeSingle()
-if(error)throw Error("Unable to save your profile")
-return data?schema.parse(data.data):null
-}
-const token = cloud
+  if (hosted) {
+    if (!cloud) {
+      if (p) localStorage.setItem("kreddo.demo", JSON.stringify(p));
+      const value = localStorage.getItem("kreddo.demo");
+      return value ? schema.parse(JSON.parse(value)) : null;
+    }
+    const {
+      data: { user },
+    } = await cloud.auth.getUser();
+    if (!user) throw Error("Sign in again");
+    const table = cloud.from("profiles");
+    const { data, error } = p
+      ? await table.upsert({ id: user.id, data: p }).select().single()
+      : await table.select().eq("id", user.id).maybeSingle();
+    if (error) throw Error("Unable to save your profile");
+    return data ? schema.parse(data.data) : null;
+  }
+  const token = cloud
     ? (await cloud.auth.getSession()).data.session?.access_token
     : local;
   const r = await fetch("/api/profile", {
@@ -436,6 +448,17 @@ function App({ data }: { data: Profile }) {
           </div>
         );
       })}
+      {page === 3 && base.pending.some((b) => b.due >= day()) && (
+        <a
+          download="Kreddo.ics"
+          href={
+            "data:text/calendar;charset=utf-8," +
+            encodeURIComponent(reminders(p))
+          }
+        >
+          Download private calendar reminders (.ics)
+        </a>
+      )}
       {!base.pending.length && (
         <button className="mt-5" onClick={() => M("Add payment")}>
           + Add a payment
@@ -538,6 +561,14 @@ function App({ data }: { data: Profile }) {
             <Settings2 />
             Edit profile
           </button>
+        </div>
+        <div className="toolrow">
+          <Tools open={M} />
+          {p.sample && (
+            <button className="demo" onClick={() => M("Start fresh")}>
+              Demo data · Start fresh <ArrowRight />
+            </button>
+          )}
         </div>
         <div className="panels">
           {page === 0 && (
@@ -737,7 +768,8 @@ function App({ data }: { data: Profile }) {
         <footer className="row">
           <span>
             {p.sample ? "Demo data" : "Self-reported data"} ·{" "}
-            {cloud ? "Supabase" : hosted?"This browser only":"Local demo"} · Illustrative ratings only
+            {cloud ? "Supabase" : hosted ? "This browser only" : "Local demo"} ·
+            Illustrative ratings only
           </span>
           <button onClick={() => M("Credit guide")}>
             <Sparkles /> Credit guide
@@ -761,7 +793,19 @@ function App({ data }: { data: Profile }) {
                 <X />
               </button>
             </div>
-            {edit || fresh ? (
+            {modal === "Ask Kreddo" ? (
+              <Coach p={p} />
+            ) : modal === "Payday planner" ? (
+              <Payday
+                p={p}
+                apply={(v) => {
+                  R(v);
+                  C(0);
+                  L(0);
+                  go(2);
+                }}
+              />
+            ) : edit || fresh ? (
               <form
                 key={modal}
                 onSubmit={(e) => {
@@ -1010,4 +1054,3 @@ boot().catch(() =>
     </main>,
   ),
 );
-

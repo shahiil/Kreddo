@@ -1,5 +1,12 @@
-Kreddo helps borrowers answer a practical question before making an extra credit card payment. How much can I repay while keeping enough money for upcoming bills and EMIs?
+Kreddo helps people decide how much of a credit card balance they can repay today without leaving a bill uncovered before payday.
 
-In the demo, Aarav has ₹63,000 outstanding against a ₹1,50,000 limit. After setting aside ₹20,000 for bills, he has ₹19,000 available. An extra payment of ₹18,000 would lower his utilisation from 42% to 30% and leave ₹1,000. Adding a ₹5,000 EMI creates a ₹4,000 shortfall. Kreddo flags it and lets him compare a smaller payment.
+Live demo – https://shahiil.github.io/Kreddo/
+Source code – https://github.com/shahiil/Kreddo
 
-The app combines a personalised checklist, payment tracker, report review and interactive simulator. It tracks self-reported scores and calculates changes in utilisation and cash flow without promising a specific score increase. The working demo uses React, TypeScript, Tailwind CSS, Node.js, Express and SQLite. The source also includes an optional Supabase integration.
+In the demo, Aarav has ₹63,000 outstanding on a ₹1,50,000 limit. Paying ₹18,000 would bring utilisation from 42% to 30%. The monthly budget can cover that amount, but just ₹13,000 is available today. With ₹8,500 due before payday and ₹1,000 set aside, he can pay ₹3,500 now and revisit the remaining ₹14,500 when the rest of his budget arrives.
+
+Open Payday planner to see the running balance, then simulate the payment. Change the payday or reserve to test the impact. Kreddo also offers a payment tracker, calendar reminders, credit report checks and a personalised action list.
+
+Ask Kreddo runs a language model in the browser to match questions to supported topics. A separate calculation engine supplies the numbers. The app never predicts a bureau score or initiates payments.
+
+The public demo uses fictional data and browser storage. The repository includes the React and TypeScript interface, Express and SQLite implementation, optional Supabase setup, tests and a two-minute walkthrough.

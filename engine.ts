@@ -89,3 +89,63 @@ export function analyse(p: Profile, payment = 0, close = 0, newEmi = 0) {
     gap: Math.max(0, payment - available),
   };
 }
+export function runway(
+  p: Profile,
+  start: number,
+  payday: string,
+  buffer: number,
+) {
+  const a = analyse(p);
+  const spent = a.reserved - a.pending.reduce((n, b) => n + b.amount, 0);
+  const before = a.pending.filter((b) => b.due <= payday);
+  const headroom =
+    start - spent - before.reduce((n, b) => n + b.amount, 0) - buffer;
+  const now = Math.max(0, Math.min(a.target, headroom, a.available - buffer));
+  const later = Math.max(
+    0,
+    Math.min(a.target - now, a.available - buffer - now),
+  );
+  let running = start - spent - now;
+  const entries = [
+    ...before.map((b) => ({ label: b.name, date: b.due, amount: -b.amount })),
+    { label: "Payday", date: payday, amount: p.cash - start },
+    ...a.pending
+      .filter((b) => b.due > payday)
+      .map((b) => ({ label: b.name, date: b.due, amount: -b.amount })),
+  ];
+  return {
+    now,
+    later,
+    gap: Math.max(0, -headroom),
+    events: entries.map((x) => ({ ...x, balance: (running += x.amount) })),
+  };
+}
+export function reminders(p: Profile) {
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+  const events = analyse(p)
+    .pending.filter((b) => b.due >= day())
+    .flatMap((b) => [
+      "BEGIN:VEVENT",
+      "UID:" + b.id + "@kreddo",
+      "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + b.due.replaceAll("-", ""),
+      "SUMMARY:Payment due - review Kreddo",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Payment due tomorrow",
+      "TRIGGER:-P1D",
+      "END:VALARM",
+      "END:VEVENT",
+    ]);
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Kreddo//Payment reminders//EN",
+    ...events,
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}

@@ -40,6 +40,21 @@ try {
   await show(
     "Kreddo calculates the payment needed for an example utilisation goal of 30%.",
   );
+  await click("Payday planner");
+  await show(
+    "Only ₹13,000 is available today. One ₹8,500 bill lands before payday.",
+  );
+  await show(
+    "Keeping ₹1,000 aside leaves ₹3,500 today and ₹14,500 after payday.",
+  );
+  await click("Close");
+  await click("Ask Kreddo");
+  await click("How much can I repay?");
+  await page.locator(".coach article").waitFor({ timeout: 90000 });
+  await show(
+    "MiniLM matches questions locally. The budget engine supplies the figures.",
+  );
+  await click("Close");
   await click("Simulator");
   await show(
     "Paying ₹18,000 lowers utilisation from 42% to 30% and leaves ₹1,000.",
