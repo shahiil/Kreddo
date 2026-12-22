@@ -1,0 +1,5 @@
+Kreddo helps borrowers answer a practical question before making an extra credit card payment. How much can I repay while keeping enough money for upcoming bills and EMIs?
+
+In the demo, Aarav has ₹63,000 outstanding against a ₹1,50,000 limit. After setting aside ₹20,000 for bills, he has ₹19,000 available. An extra payment of ₹18,000 would lower his utilisation from 42% to 30% and leave ₹1,000. Adding a ₹5,000 EMI creates a ₹4,000 shortfall. Kreddo flags it and lets him compare a smaller payment.
+
+The app combines a personalised checklist, payment tracker, report review and interactive simulator. It tracks self-reported scores and calculates changes in utilisation and cash flow without promising a specific score increase. The working demo uses React, TypeScript, Tailwind CSS, Node.js, Express and SQLite. The source also includes an optional Supabase integration.

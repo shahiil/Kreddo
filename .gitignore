@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.sqlite*
+*.log
+test-results/
+
+*.zip
