@@ -9,4 +9,4 @@ Open Payday planner to see the running balance, then simulate the payment. Chang
 
 Ask Kreddo runs a language model in the browser to match questions to supported topics. A separate calculation engine supplies the numbers. The app never predicts a bureau score or initiates payments.
 
-The public demo uses fictional data and browser storage. The repository includes the React and TypeScript interface, Express and SQLite implementation, optional Supabase setup, tests and a two-minute walkthrough.
+The public demo uses fictional data. Cloud sync lets a user save a profile and reopen it on another device with a private code. Supabase Auth and PostgreSQL row-level security isolate each profile. The repository includes the React and TypeScript interface, Express and SQLite implementation, Supabase Edge Function, tests and a two-minute walkthrough.

@@ -1,3 +1,4 @@
+import { Sync } from "./Sync";
 import { Coach, Payday, Tools } from "./Planner";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -42,14 +43,25 @@ const cloud = url
   ? (await import("@supabase/supabase-js")).createClient(
       url,
       import.meta.env.VITE_SUPABASE_KEY,
+      { auth: { storage: sessionStorage, detectSessionInUrl: false } },
     )
   : null;
 const root = createRoot(document.getElementById("root")!);
 const hosted = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const local = (localStorage.kreddo ||= crypto.randomUUID());
+let signedIn = false;
+async function signOut() {
+  if (!cloud) return;
+  const { error } = await cloud.auth.signOut({ scope: "local" });
+  if (error) {
+    alert("Sign out failed. Please retry.");
+    return;
+  }
+  location.reload();
+}
 async function api(p?: Profile) {
-  if (hosted) {
-    if (!cloud) {
+  if (hosted || cloud) {
+    if (!cloud || !signedIn) {
       if (p) localStorage.setItem("kreddo.demo", JSON.stringify(p));
       const value = localStorage.getItem("kreddo.demo");
       return value ? schema.parse(JSON.parse(value)) : null;
@@ -65,9 +77,7 @@ async function api(p?: Profile) {
     if (error) throw Error("Unable to save your profile");
     return data ? schema.parse(data.data) : null;
   }
-  const token = cloud
-    ? (await cloud.auth.getSession()).data.session?.access_token
-    : local;
+  const token = local;
   const r = await fetch("/api/profile", {
     method: p ? "PUT" : "GET",
     headers: {
@@ -81,32 +91,6 @@ async function api(p?: Profile) {
       "Could not sync your profile. Check the server or sign in again.",
     );
   return r.json();
-}
-function Login() {
-  const [msg, set] = useState("");
-  return (
-    <main>
-      <section className="max-w-md mx-auto">
-        <h1>Kreddo</h1>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const { error } = await cloud!.auth.signInWithOtp({
-              email: String(new FormData(e.currentTarget).get("email")),
-            });
-            set(error?.message || "Check your email for a sign-in link.");
-          }}
-        >
-          <label>
-            Email
-            <input name="email" type="email" required />
-          </label>
-          <button className="primary">Email me a sign-in link</button>
-          {msg}
-        </form>
-      </section>
-    </main>
-  );
 }
 function History({ p }: { p: Profile }) {
   const [range, set] = useState(6);
@@ -564,6 +548,14 @@ function App({ data }: { data: Profile }) {
         </div>
         <div className="toolrow">
           <Tools open={M} />
+          {cloud && (
+            <button
+              className="sync"
+              onClick={() => (signedIn ? signOut() : M("Cloud sync"))}
+            >
+              {signedIn ? "Synced · Sign out" : "Cloud sync"}
+            </button>
+          )}
           {p.sample && (
             <button className="demo" onClick={() => M("Start fresh")}>
               Demo data · Start fresh <ArrowRight />
@@ -768,8 +760,12 @@ function App({ data }: { data: Profile }) {
         <footer className="row">
           <span>
             {p.sample ? "Demo data" : "Self-reported data"} ·{" "}
-            {cloud ? "Supabase" : hosted ? "This browser only" : "Local demo"} ·
-            Illustrative ratings only
+            {signedIn
+              ? "Supabase"
+              : hosted || cloud
+                ? "This browser only"
+                : "Local demo"}{" "}
+            · Illustrative ratings only
           </span>
           <button onClick={() => M("Credit guide")}>
             <Sparkles /> Credit guide
@@ -793,7 +789,22 @@ function App({ data }: { data: Profile }) {
                 <X />
               </button>
             </div>
-            {modal === "Ask Kreddo" ? (
+            {modal === "Cloud sync" && cloud ? (
+              <Sync
+                client={cloud}
+                finish={async (copy) => {
+                  signedIn = true;
+                  try {
+                    if (copy && !(await api())) await api(p);
+                    location.reload();
+                  } catch (e) {
+                    signedIn = false;
+                    await cloud.auth.signOut({ scope: "local" });
+                    throw e;
+                  }
+                }}
+              />
+            ) : modal === "Ask Kreddo" ? (
               <Coach p={p} />
             ) : modal === "Payday planner" ? (
               <Payday
@@ -839,8 +850,7 @@ function App({ data }: { data: Profile }) {
                 <p>
                   {fresh ? "Saving replaces all previous entries. " : ""}Use a
                   nickname. Enter your budget before tracked bills. Never enter
-                  account numbers.{" "}
-                  {cloud ? "" : "Demo only. Use fictional data."}
+                  account numbers. Use fictional data only.
                 </p>
                 <label>
                   Name
@@ -893,14 +903,8 @@ function App({ data }: { data: Profile }) {
                     Restore demo
                   </button>
                 )}
-                {cloud && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await cloud.auth.signOut();
-                      location.reload();
-                    }}
-                  >
+                {signedIn && (
+                  <button type="button" onClick={signOut}>
                     Sign out
                   </button>
                 )}
@@ -1031,8 +1035,7 @@ function App({ data }: { data: Profile }) {
   );
 }
 async function boot() {
-  if (cloud && !(await cloud.auth.getSession()).data.session)
-    return root.render(<Login />);
+  signedIn = !!(cloud && (await cloud.auth.getSession()).data.session);
   const p = (await api()) ?? (await api(initial()));
   root.render(<App data={p} />);
 }
@@ -1041,16 +1044,7 @@ boot().catch(() =>
     <main>
       Unable to load your profile.{" "}
       <button onClick={() => location.reload()}>Retry</button>
-      {cloud && (
-        <button
-          onClick={async () => {
-            await cloud.auth.signOut();
-            location.reload();
-          }}
-        >
-          Sign out
-        </button>
-      )}
+      {signedIn && <button onClick={signOut}>Sign out</button>}
     </main>,
   ),
 );

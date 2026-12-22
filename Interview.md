@@ -22,4 +22,6 @@
 
 **Where could the model fail?** Missing bills, stale balances or multiple users editing one profile can distort the result. The current budget covers one manually managed period and assumes no further spending.
 
+## Demonstrate cloud isolation
 
+Use fictional data. Select Cloud sync, create a code privately, and save the demo. Edit the nickname, sign out and open the saved profile in another browser. Keep the credential off screen. Explain that a public client key identifies the app. The signed-in user's ID determines which row Postgres permits them to read or change. Guest access is denied. A copied sync code grants account access, so production would need a recovery and revocation flow.

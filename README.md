@@ -44,18 +44,22 @@ The simulator runs locally without saving hypothetical edits. The server validat
 
 ## Hosted demo
 
-The public gh-pages build runs without the Express server. It stores a fictional profile in localStorage on a shared github.io origin. Do not enter sensitive information. The local Node app uses Express and SQLite. When Supabase variables are set, the hosted browser accesses Postgres using the user session and row policies. The local app routes those requests through Express.
+Choose **Cloud sync → Create private code**. Save the code privately, then select **Save profile to cloud**. In another browser choose **Cloud sync → Open saved profile** with the code. The code is a password-equivalent credential. There is no email recovery. Sign out before leaving a shared device.
+
+Guest edits stay in browser storage on the shared github.io origin. Cloud sync copies the current profile once, then saves subsequent edits to Supabase Postgres using the signed-in user's session. Signing out restores the local demo. Use fictional data only. Sync is last-write-wins. This prototype has no automatic account expiry or multi-device conflict detection.
 
 ## Optional cloud setup
 
-Run supabase.sql once in a fresh Supabase project. Enable email magic links and set the site URL to your app origin. Copy .env.example to .env and set both values with the project URL and public publishable key. Never use a service role key. Rebuild and restart. For a Node host install dev dependencies for the build and tsx runtime, configure both variables at build and runtime, and supply PORT. Verify email redirects and cross-user isolation before use. Cloud mode requires separate testing. The prototype uses last-write-wins saves. Before public use add rate limits, retention controls, concurrency handling and a privacy review.
+The live demo already has Supabase configured. For an independent project, run supabase.sql once, then deploy supabase/functions/new-profile/index.ts as new-profile. The endpoint uses the project's publishable key check instead of JWT verification because it creates new accounts before sign-in. It accepts no caller-provided identity or password. It generates two random UUIDs for a pseudonymous account and password, using a reserved .invalid domain. It limits provisioning to 60 accounts per hour across the project. The service role key stays in the Edge Function. For production add abuse protection, account deletion and recovery, and a dedicated origin.
+
+Copy .env.example to .env and set the URL and publishable key only. With these settings, the web client uses Supabase directly. Without them, localhost runs the Express and SQLite demo. The hosted static build without credentials runs in browser-only mode.
 
 ## Verify
 
 Run `npm test` for engine checks. With the local server running and Microsoft Edge installed, run `node verify.mjs` to test the AI and planner, `node smoke.mjs` for responsive screenshots and browser checks or `node walkthrough.mjs` to regenerate the video.
 
+With .env configured, run `node cloud-test.mjs` against a local build to exercise two new synthetic accounts, cross-browser sign-in, sign-out and database isolation. This creates persistent test accounts.
+
 ## Product rationale
 
 [Sure](https://www.sure.financial/) focuses on borrowing costs. [CRED](https://cred.club/terms) describes bill reminders. Kreddo connects those two concerns by showing the cash trade-off before a payment. [CIBIL guidance](https://www.cibil.com/faq-brochure) informed the focus on timely payments, lower utilisation, applications and checking reports for errors.
-
-

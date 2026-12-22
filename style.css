@@ -513,3 +513,10 @@ article {
   font-size: 12px;
   color: #645c86;
 }
+.sync {
+  margin-right: auto;
+  background: #fff;
+  border: 1px solid #dcd6f6;
+  border-radius: 10px;
+  padding: 9px 14px;
+}
